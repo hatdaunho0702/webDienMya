@@ -1,0 +1,509 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+  <head th:replace="~{layout :: head('Ban hang POS')}"></head>
+  <body>
+    <nav th:replace="~{layout :: navbar(${activeMenu})}"></nav>
+
+    <main class="container py-4">
+      <div
+        class="d-flex flex-column flex-xl-row justify-content-between align-items-xl-center gap-3 mb-4"
+      >
+        <div>
+          <p class="text-uppercase text-primary fw-semibold mb-1">
+            Point of Sale
+          </p>
+          <h1 class="display-6 fw-bold mb-0">Lap hoa don ban hang</h1>
+        </div>
+      </div>
+
+      <div
+        class="alert alert-success"
+        th:if="${successMessage}"
+        th:text="${successMessage}"
+      ></div>
+      <div
+        class="alert alert-danger"
+        th:if="${errorMessage}"
+        th:text="${errorMessage}"
+      ></div>
+
+      <form
+        id="salesForm"
+        th:action="@{/ban-hang/thanh-toan}"
+        th:object="${salesForm}"
+        method="post"
+      >
+        <div class="row g-4">
+          <div class="col-xl-4">
+            <div class="surface-card p-4 h-100">
+              <h2 class="h5 fw-bold mb-3">Thong tin khach hang</h2>
+              <div class="mb-3">
+                <label class="form-label fw-semibold">So dien thoai</label>
+                <div class="input-group">
+                  <input
+                    class="form-control"
+                    id="soDienThoai"
+                    th:field="*{soDienThoai}"
+                    placeholder="Nhap so de truy van nhanh"
+                  />
+                  <button
+                    class="btn btn-outline-primary"
+                    type="button"
+                    id="btnCheckCustomer"
+                  >
+                    Tra cuu
+                  </button>
+                </div>
+                <div class="form-text">
+                  Neu khach moi, nhap ten de tao ho so.
+                </div>
+              </div>
+              <div class="mb-3">
+                <label class="form-label fw-semibold">Ten khach hang</label>
+                <input
+                  class="form-control"
+                  id="tenKhachHang"
+                  th:field="*{tenKhachHang}"
+                  placeholder="Nhap ten khach hang"
+                />
+              </div>
+              <div class="mb-3">
+                <label class="form-label fw-semibold">Nhan vien ban</label>
+                <select class="form-select" th:field="*{maNV}">
+                  <option value="">-- Chon nhan vien --</option>
+                  <option
+                    th:each="nv : ${nhanVienList}"
+                    th:value="${nv.maNV}"
+                    th:text="${nv.hoTen} + ' - ' + ${nv.chucVu}"
+                  ></option>
+                </select>
+              </div>
+
+              <hr />
+
+              <h3 class="h6 fw-bold mb-3">Chon san pham</h3>
+              <div class="input-group mb-2">
+                <input
+                  class="form-control"
+                  id="productKeyword"
+                  placeholder="Tim theo ma/ten/loai san pham"
+                />
+                <button
+                  class="btn btn-dark"
+                  type="button"
+                  id="btnSearchProduct"
+                >
+                  Tim
+                </button>
+              </div>
+              <div class="d-flex gap-2 mb-3">
+                <button
+                  class="btn btn-outline-secondary btn-sm"
+                  type="button"
+                  id="btnSearchSimilar"
+                  disabled
+                >
+                  Kiem tra san pham tuong tu
+                </button>
+                <button
+                  class="btn btn-outline-danger btn-sm"
+                  type="button"
+                  id="btnCancelCart"
+                >
+                  Huy don hang
+                </button>
+              </div>
+
+              <div id="stockWarning" class="alert alert-warning d-none">
+                Het hang - Tu van mau khac
+              </div>
+              <div id="productSearchResult" class="list-group small mb-3"></div>
+
+              <div id="selectedProductBox" class="border rounded-3 p-3 d-none">
+                <div class="fw-semibold mb-2" id="selectedProductName"></div>
+                <div class="mb-2 text-muted" id="selectedProductMeta"></div>
+                <div class="mb-2">
+                  <label class="form-label fw-semibold"
+                    >Chon IMEI trong kho</label
+                  >
+                  <select class="form-select" id="imeiSelect"></select>
+                </div>
+                <div class="mb-2">
+                  <label class="form-label fw-semibold">So luong</label>
+                  <input
+                    class="form-control"
+                    id="lineQuantity"
+                    type="number"
+                    min="1"
+                    value="1"
+                  />
+                </div>
+                <button
+                  class="btn btn-primary w-100"
+                  type="button"
+                  id="btnAddLine"
+                >
+                  Them vao hoa don
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-xl-8">
+            <div class="surface-card p-4 h-100">
+              <h2 class="h5 fw-bold mb-3">Chi tiet hoa don</h2>
+              <div class="table-responsive mb-3">
+                <table class="table align-middle">
+                  <thead class="table-dark">
+                    <tr>
+                      <th>Ten SP</th>
+                      <th>IMEI</th>
+                      <th>Don gia</th>
+                      <th>So luong</th>
+                      <th>Thanh tien</th>
+                      <th></th>
+                    </tr>
+                  </thead>
+                  <tbody id="cartBody">
+                    <tr id="emptyRow">
+                      <td colspan="6" class="text-center text-muted py-4">
+                        Chua co san pham nao trong hoa don
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div
+                class="border rounded-3 p-3 mb-3 bg-light d-flex justify-content-between align-items-center"
+              >
+                <span class="fw-semibold">Tong tien</span>
+                <span class="fs-4 fw-bold text-primary" id="grandTotal"
+                  >0 VND</span
+                >
+              </div>
+
+              <div id="cartError" class="alert alert-danger d-none"></div>
+              <div
+                id="similarProductsBox"
+                class="alert alert-info d-none"
+              ></div>
+
+              <div id="lineItemsContainer"></div>
+
+              <div class="d-flex justify-content-end gap-2">
+                <button
+                  class="btn btn-outline-secondary"
+                  type="button"
+                  id="btnResetForm"
+                >
+                  Doi san pham
+                </button>
+                <button class="btn btn-success btn-lg" type="submit">
+                  Thanh toan va xuat hoa don
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </form>
+    </main>
+
+    <script>
+      const productKeyword = document.getElementById("productKeyword");
+      const productSearchResult = document.getElementById(
+        "productSearchResult",
+      );
+      const selectedProductBox = document.getElementById("selectedProductBox");
+      const selectedProductName = document.getElementById(
+        "selectedProductName",
+      );
+      const selectedProductMeta = document.getElementById(
+        "selectedProductMeta",
+      );
+      const imeiSelect = document.getElementById("imeiSelect");
+      const lineQuantity = document.getElementById("lineQuantity");
+      const cartBody = document.getElementById("cartBody");
+      const emptyRow = document.getElementById("emptyRow");
+      const grandTotal = document.getElementById("grandTotal");
+      const lineItemsContainer = document.getElementById("lineItemsContainer");
+      const cartError = document.getElementById("cartError");
+      const stockWarning = document.getElementById("stockWarning");
+      const similarProductsBox = document.getElementById("similarProductsBox");
+      const btnSearchSimilar = document.getElementById("btnSearchSimilar");
+
+      let currentProduct = null;
+      let cartItems = [];
+
+      function formatCurrency(value) {
+        return new Intl.NumberFormat("vi-VN").format(value) + " VND";
+      }
+
+      function setError(message) {
+        if (!message) {
+          cartError.classList.add("d-none");
+          cartError.textContent = "";
+          return;
+        }
+        cartError.textContent = message;
+        cartError.classList.remove("d-none");
+      }
+
+      function renderCart() {
+        const rows = cartItems.map((item, idx) => {
+          const row = document.createElement("tr");
+          const thanhTien = item.donGia * item.soLuong;
+          row.innerHTML = `
+            <td>${item.tenSP}</td>
+            <td><span class="badge text-bg-secondary">${item.soIMEI}</span></td>
+            <td>${formatCurrency(item.donGia)}</td>
+            <td>
+              <input class="form-control form-control-sm" type="number" min="1" value="${item.soLuong}" data-index="${idx}" data-role="qty" />
+            </td>
+            <td class="fw-semibold">${formatCurrency(thanhTien)}</td>
+            <td class="text-end">
+              <button class="btn btn-sm btn-outline-danger" type="button" data-index="${idx}" data-role="remove">Doi SP</button>
+            </td>
+          `;
+          return row;
+        });
+
+        cartBody.innerHTML = "";
+        if (rows.length === 0) {
+          cartBody.appendChild(emptyRow);
+        } else {
+          rows.forEach((r) => cartBody.appendChild(r));
+        }
+
+        const total = cartItems.reduce(
+          (sum, item) => sum + item.donGia * item.soLuong,
+          0,
+        );
+        grandTotal.textContent = formatCurrency(total);
+      }
+
+      function rebuildHiddenInputs() {
+        lineItemsContainer.innerHTML = "";
+        cartItems.forEach((item, idx) => {
+          const fields = [
+            { name: `lineItems[${idx}].maSP`, value: item.maSP },
+            { name: `lineItems[${idx}].soIMEI`, value: item.soIMEI },
+            { name: `lineItems[${idx}].soLuong`, value: String(item.soLuong) },
+            { name: `lineItems[${idx}].donGia`, value: String(item.donGia) },
+          ];
+          fields.forEach((field) => {
+            const input = document.createElement("input");
+            input.type = "hidden";
+            input.name = field.name;
+            input.value = field.value;
+            lineItemsContainer.appendChild(input);
+          });
+        });
+      }
+
+      async function searchProducts() {
+        const keyword = productKeyword.value || "";
+        const response = await fetch(
+          `/ban-hang/api/san-pham?keyword=${encodeURIComponent(keyword)}`,
+        );
+        const products = await response.json();
+
+        productSearchResult.innerHTML = "";
+        products.forEach((sp) => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "list-group-item list-group-item-action";
+          button.innerHTML = `
+            <div class="d-flex justify-content-between align-items-center">
+              <span><strong>${sp.tenSP}</strong> (${sp.maSP})</span>
+              <span class="badge ${sp.hetHang ? "text-bg-danger" : "text-bg-success"}">${sp.hetHang ? "Het hang" : "Con hang"}</span>
+            </div>
+            <small class="text-muted">Loai: ${sp.loai || "-"} | Gia: ${formatCurrency(Number(sp.giaBan || 0))} | Ton: ${sp.soLuongTon || 0}</small>
+          `;
+          button.addEventListener("click", () => selectProduct(sp));
+          productSearchResult.appendChild(button);
+        });
+      }
+
+      async function selectProduct(product) {
+        currentProduct = product;
+        btnSearchSimilar.disabled = false;
+        similarProductsBox.classList.add("d-none");
+
+        selectedProductName.textContent = `${product.tenSP} (${product.maSP})`;
+        selectedProductMeta.textContent = `Loai: ${product.loai || "-"} | Gia ban: ${formatCurrency(Number(product.giaBan || 0))} | Ton kho: ${product.soLuongTon || 0}`;
+
+        if (product.hetHang) {
+          stockWarning.classList.remove("d-none");
+          selectedProductBox.classList.add("d-none");
+          return;
+        }
+
+        stockWarning.classList.add("d-none");
+        selectedProductBox.classList.remove("d-none");
+
+        const imeiResponse = await fetch(
+          `/ban-hang/api/san-pham/${encodeURIComponent(product.maSP)}/imei`,
+        );
+        const imeiData = await imeiResponse.json();
+        const imeiList = imeiData.imeiList || [];
+
+        imeiSelect.innerHTML = "";
+        if (imeiList.length === 0) {
+          const option = document.createElement("option");
+          option.value = "";
+          option.textContent = "Khong con IMEI hop le trong kho";
+          imeiSelect.appendChild(option);
+          stockWarning.classList.remove("d-none");
+          stockWarning.textContent = "Het hang - Tu van mau khac";
+        } else {
+          imeiList.forEach((imei) => {
+            const option = document.createElement("option");
+            option.value = imei;
+            option.textContent = imei;
+            imeiSelect.appendChild(option);
+          });
+        }
+      }
+
+      async function loadSimilarProducts() {
+        if (!currentProduct) {
+          return;
+        }
+        const response = await fetch(
+          `/ban-hang/api/san-pham/${encodeURIComponent(currentProduct.maSP)}/tuong-tu`,
+        );
+        const products = await response.json();
+        if (!products.length) {
+          similarProductsBox.classList.remove("d-none");
+          similarProductsBox.innerHTML =
+            "Khong tim thay san pham tuong tu dang con hang.";
+          return;
+        }
+
+        const html = products
+          .map(
+            (sp) =>
+              `<div><strong>${sp.tenSP}</strong> (${sp.maSP}) - Ton: ${sp.soLuongTon} - Gia: ${formatCurrency(Number(sp.giaBan || 0))}</div>`,
+          )
+          .join("");
+        similarProductsBox.classList.remove("d-none");
+        similarProductsBox.innerHTML = `<div class="fw-semibold mb-1">San pham tuong tu:</div>${html}`;
+      }
+
+      function addLineItem() {
+        setError("");
+        if (!currentProduct) {
+          setError("Vui long chon san pham truoc");
+          return;
+        }
+        const soIMEI = imeiSelect.value;
+        if (!soIMEI) {
+          setError("Vui long chon IMEI hop le");
+          return;
+        }
+
+        const soLuong = Number(lineQuantity.value || 0);
+        if (!Number.isInteger(soLuong) || soLuong <= 0) {
+          setError("So luong phai la so nguyen duong");
+          return;
+        }
+
+        const duplicate = cartItems.find(
+          (item) => item.maSP === currentProduct.maSP && item.soIMEI === soIMEI,
+        );
+        if (duplicate) {
+          setError("San pham voi IMEI nay da co trong hoa don");
+          return;
+        }
+
+        cartItems.push({
+          maSP: currentProduct.maSP,
+          tenSP: currentProduct.tenSP,
+          soIMEI,
+          donGia: Number(currentProduct.giaBan || 0),
+          soLuong,
+        });
+        renderCart();
+      }
+
+      document
+        .getElementById("btnSearchProduct")
+        .addEventListener("click", searchProducts);
+      document
+        .getElementById("btnAddLine")
+        .addEventListener("click", addLineItem);
+      document
+        .getElementById("btnSearchSimilar")
+        .addEventListener("click", loadSimilarProducts);
+
+      document.getElementById("btnCancelCart").addEventListener("click", () => {
+        cartItems = [];
+        renderCart();
+        setError("Da huy don hang tam.");
+      });
+
+      document.getElementById("btnResetForm").addEventListener("click", () => {
+        cartItems = [];
+        renderCart();
+        setError("Da doi san pham. Vui long chon lai danh sach mua.");
+      });
+
+      cartBody.addEventListener("input", (event) => {
+        if (event.target.dataset.role !== "qty") {
+          return;
+        }
+        const idx = Number(event.target.dataset.index);
+        const qty = Number(event.target.value || 0);
+        if (Number.isInteger(qty) && qty > 0) {
+          cartItems[idx].soLuong = qty;
+          renderCart();
+        }
+      });
+
+      cartBody.addEventListener("click", (event) => {
+        if (event.target.dataset.role !== "remove") {
+          return;
+        }
+        const idx = Number(event.target.dataset.index);
+        cartItems.splice(idx, 1);
+        renderCart();
+      });
+
+      document
+        .getElementById("btnCheckCustomer")
+        .addEventListener("click", async () => {
+          const phone = document.getElementById("soDienThoai").value.trim();
+          if (!phone) {
+            setError("Vui long nhap so dien thoai truoc khi tra cuu");
+            return;
+          }
+          const response = await fetch(
+            `/ban-hang/api/khach-hang?soDienThoai=${encodeURIComponent(phone)}`,
+          );
+          const data = await response.json();
+          if (!data.found) {
+            setError(
+              "Khach chua co trong he thong. Vui long nhap ten de tao moi.",
+            );
+            return;
+          }
+          document.getElementById("tenKhachHang").value = data.tenKhachHang;
+          setError("Da tim thay khach hang: " + data.tenKhachHang);
+        });
+
+      document
+        .getElementById("salesForm")
+        .addEventListener("submit", (event) => {
+          if (cartItems.length === 0) {
+            event.preventDefault();
+            setError(
+              "Hoa don trong. Vui long them san pham truoc khi thanh toan.",
+            );
+            return;
+          }
+          rebuildHiddenInputs();
+        });
+    </script>
+  </body>
+</html>

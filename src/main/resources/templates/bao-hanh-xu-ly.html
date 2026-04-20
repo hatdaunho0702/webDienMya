@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+  <head th:replace="~{layout :: head('Xu ly bao hanh')}"></head>
+  <body>
+    <nav th:replace="~{layout :: navbar(${activeMenu})}"></nav>
+
+    <main class="container py-4">
+      <div
+        class="d-flex flex-column flex-xl-row justify-content-between align-items-xl-center gap-3 mb-4"
+      >
+        <div>
+          <p class="text-uppercase text-primary fw-semibold mb-1">
+            Xu ly bao hanh
+          </p>
+          <h1
+            class="display-6 fw-bold mb-0"
+            th:text="${phieuBaoHanh.maPBH}"
+          ></h1>
+        </div>
+        <a class="btn btn-outline-secondary" th:href="@{/bao-hanh}"
+          >Quay lai danh sach</a
+        >
+      </div>
+
+      <div
+        class="alert alert-success"
+        th:if="${successMessage}"
+        th:text="${successMessage}"
+      ></div>
+      <div
+        class="alert alert-danger"
+        th:if="${errorMessage}"
+        th:text="${errorMessage}"
+      ></div>
+
+      <div class="row g-4 mb-4">
+        <div class="col-xl-4">
+          <div class="surface-card p-4 h-100">
+            <h2 class="h5 fw-bold mb-3">Thong tin khach hang</h2>
+            <dl class="row mb-0">
+              <dt class="col-5 text-muted">Khach hang</dt>
+              <dd class="col-7" th:text="${phieuBaoHanh.tenKhachHang}"></dd>
+              <dt class="col-5 text-muted">Dien thoai</dt>
+              <dd class="col-7" th:text="${phieuBaoHanh.soDienThoai}"></dd>
+              <dt class="col-5 text-muted">San pham</dt>
+              <dd
+                class="col-7"
+                th:text="${phieuBaoHanh.sanPham != null ? phieuBaoHanh.sanPham.tenSP : '-'}"
+              ></dd>
+              <dt class="col-5 text-muted">Serial/IMEI</dt>
+              <dd class="col-7" th:text="${phieuBaoHanh.soSerialImei}"></dd>
+              <dt class="col-5 text-muted">Ngay mua</dt>
+              <dd
+                class="col-7"
+                th:text="${#temporals.format(phieuBaoHanh.ngayMua, 'dd/MM/yyyy')}"
+              ></dd>
+              <dt class="col-5 text-muted">Han bao hanh</dt>
+              <dd
+                class="col-7"
+                th:text="${phieuBaoHanh.hanBaoHanhDen != null ? #temporals.format(phieuBaoHanh.hanBaoHanhDen, 'dd/MM/yyyy') : '-'}"
+              ></dd>
+            </dl>
+            <hr />
+            <div class="fw-semibold mb-2">Trang thai</div>
+            <div class="d-flex gap-2 flex-wrap">
+              <span
+                class="badge text-bg-warning"
+                th:if="${phieuBaoHanh.trangThai.name() == 'DANG_XU_LY'}"
+                >Dang xu ly</span
+              >
+              <span
+                class="badge text-bg-info"
+                th:if="${phieuBaoHanh.trangThai.name() == 'DA_GUI_DI'}"
+                >Da gui di</span
+              >
+              <span
+                class="badge text-bg-success"
+                th:if="${phieuBaoHanh.trangThai.name() == 'DA_HOAN_TAT'}"
+                >Da hoan tat</span
+              >
+              <span
+                class="badge text-bg-danger"
+                th:if="${phieuBaoHanh.trangThai.name() == 'CHUYEN_SUA_CHUA_TINH_PHI'}"
+                >Sua chua tinh phi</span
+              >
+              <span
+                class="badge text-bg-success"
+                th:if="${phieuBaoHanh.conBaoHanh}"
+                >Con han</span
+              >
+              <span
+                class="badge text-bg-danger"
+                th:unless="${phieuBaoHanh.conBaoHanh}"
+                >Het han</span
+              >
+            </div>
+          </div>
+        </div>
+
+        <div class="col-xl-8">
+          <div class="surface-card p-4 h-100">
+            <h2 class="h5 fw-bold mb-3">Tien trinh va ghi chu</h2>
+
+            <div class="mb-4">
+              <div class="row row-cols-1 row-cols-lg-5 g-2 text-center">
+                <div class="col">
+                  <div
+                    class="p-3 border rounded-3"
+                    th:classappend="${phieuBaoHanh.tienDoXuLy.name() == 'TIEP_NHAN'} ? 'border-primary bg-primary-subtle' : ''"
+                  >
+                    Tiep nhan
+                  </div>
+                </div>
+                <div class="col">
+                  <div
+                    class="p-3 border rounded-3"
+                    th:classappend="${phieuBaoHanh.tienDoXuLy.name() == 'KIEM_TRA'} ? 'border-primary bg-primary-subtle' : ''"
+                  >
+                    Kiem tra
+                  </div>
+                </div>
+                <div class="col">
+                  <div
+                    class="p-3 border rounded-3"
+                    th:classappend="${phieuBaoHanh.tienDoXuLy.name() == 'GUI_DI'} ? 'border-primary bg-primary-subtle' : ''"
+                  >
+                    Gui di
+                  </div>
+                </div>
+                <div class="col">
+                  <div
+                    class="p-3 border rounded-3"
+                    th:classappend="${phieuBaoHanh.tienDoXuLy.name() == 'NHAN_LAI'} ? 'border-primary bg-primary-subtle' : ''"
+                  >
+                    Nhan lai
+                  </div>
+                </div>
+                <div class="col">
+                  <div
+                    class="p-3 border rounded-3"
+                    th:classappend="${phieuBaoHanh.tienDoXuLy.name() == 'TRA_KHACH'} ? 'border-primary bg-primary-subtle' : ''"
+                  >
+                    Tra khach
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="mb-4">
+              <div class="fw-semibold mb-2">Mo ta loi</div>
+              <div
+                class="p-3 bg-light rounded-3"
+                th:text="${phieuBaoHanh.moTaLoi}"
+              ></div>
+            </div>
+
+            <form th:object="${xuLyForm}" method="post">
+              <div class="row g-3 mb-3">
+                <div class="col-lg-6">
+                  <label class="form-label fw-semibold">Nhan vien xu ly</label>
+                  <select class="form-select" th:field="*{maNVXuLy}">
+                    <option value="">-- Chon nhan vien --</option>
+                    <option
+                      th:each="nhanVien : ${nhanVienList}"
+                      th:value="${nhanVien.maNV}"
+                      th:text="${nhanVien.hoTen} + ' - ' + ${nhanVien.chucVu}"
+                    ></option>
+                  </select>
+                </div>
+                <div class="col-12">
+                  <label class="form-label fw-semibold">Ghi chu noi bo</label>
+                  <textarea
+                    class="form-control"
+                    rows="4"
+                    th:field="*{ghiChuNoiBo}"
+                    placeholder="Linh kien can thay, chi phi, ket qua kiem tra..."
+                  ></textarea>
+                </div>
+              </div>
+
+              <div class="d-flex flex-wrap gap-2">
+                <button
+                  class="btn btn-warning"
+                  type="submit"
+                  th:formaction="@{'/bao-hanh/' + ${phieuBaoHanh.maPBH} + '/kiem-tra'}"
+                >
+                  Chuyen kiem tra
+                </button>
+                <button
+                  class="btn btn-info"
+                  type="submit"
+                  th:formaction="@{'/bao-hanh/' + ${phieuBaoHanh.maPBH} + '/gui-di'}"
+                >
+                  Gui di
+                </button>
+                <button
+                  class="btn btn-success"
+                  type="submit"
+                  th:formaction="@{'/bao-hanh/' + ${phieuBaoHanh.maPBH} + '/nhan-lai'}"
+                >
+                  Nhan lai
+                </button>
+                <button
+                  class="btn btn-primary"
+                  type="submit"
+                  th:formaction="@{'/bao-hanh/' + ${phieuBaoHanh.maPBH} + '/tra-khach'}"
+                >
+                  Tra khach
+                </button>
+                <button
+                  class="btn btn-danger"
+                  type="submit"
+                  th:formaction="@{'/bao-hanh/' + ${phieuBaoHanh.maPBH} + '/sua-chua-tinh-phi'}"
+                  th:if="${!phieuBaoHanh.conBaoHanh}"
+                >
+                  Chuyen sua chua tinh phi
+                </button>
+                <a
+                  class="btn btn-outline-secondary ms-auto"
+                  th:href="@{'/bao-hanh/' + ${phieuBaoHanh.maPBH} + '/phieu-hen'}"
+                  >In phieu hen</a
+                >
+              </div>
+            </form>
+
+            <hr class="my-4" />
+            <h3 class="h6 fw-bold mb-2">Ghi chu noi bo hien tai</h3>
+            <div
+              class="p-3 border rounded-3 bg-light"
+              th:text="${phieuBaoHanh.ghiChuNoiBo != null ? phieuBaoHanh.ghiChuNoiBo : 'Chua co ghi chu'}"
+            ></div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </body>
+</html>

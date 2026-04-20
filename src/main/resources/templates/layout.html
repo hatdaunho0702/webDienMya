@@ -99,6 +99,22 @@
                   >Phieu nhap</a
                 >
               </li>
+              <li class="nav-item">
+                <a
+                  class="nav-link"
+                  th:classappend="${activeMenu == 'bao-hanh'} ? 'active fw-semibold' : ''"
+                  th:href="@{/bao-hanh}"
+                  >Bao hanh</a
+                >
+              </li>
+              <li class="nav-item">
+                <a
+                  class="nav-link"
+                  th:classappend="${activeMenu == 'ban-hang'} ? 'active fw-semibold' : ''"
+                  th:href="@{/ban-hang}"
+                  >Ban hang</a
+                >
+              </li>
             </ul>
           </div>
         </div>

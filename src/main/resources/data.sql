@@ -11,6 +11,9 @@ INSERT INTO NhanVien (MaNV, HoTen, ChucVu) VALUES ('NV004', 'Pham Thu Ha', 'Quan
 INSERT INTO NhanVien (MaNV, HoTen, ChucVu) VALUES ('NV005', 'Do Minh Khang', 'Nhan vien kho');
 INSERT INTO NhanVien (MaNV, HoTen, ChucVu) VALUES ('NV006', 'Vu Ngoc Linh', 'Quan ly dieu hanh');
 
+INSERT INTO KhachHang (MaKH, TenKhachHang, SoDienThoai) VALUES ('KH001', 'Le Thi Mai', '0988880001');
+INSERT INTO KhachHang (MaKH, TenKhachHang, SoDienThoai) VALUES ('KH002', 'Nguyen Quoc Bao', '0988880002');
+
 INSERT INTO SanPham (MaSP, TenSP, Loai, GiaBan, SoLuongTon, ThoiHanBaoHanh) VALUES ('SP001', 'iPhone 15 128GB', 'Dien thoai', 22990000.00, 20, 12);
 INSERT INTO SanPham (MaSP, TenSP, Loai, GiaBan, SoLuongTon, ThoiHanBaoHanh) VALUES ('SP002', 'Samsung Galaxy S24', 'Dien thoai', 21990000.00, 15, 12);
 INSERT INTO SanPham (MaSP, TenSP, Loai, GiaBan, SoLuongTon, ThoiHanBaoHanh) VALUES ('SP003', 'Laptop Dell Inspiron 14', 'Laptop', 18990000.00, 8, 24);
@@ -34,6 +37,15 @@ INSERT INTO ChiTietDeNghi (MaPDN, MaSP, SoLuongYeuCau, GiaNhapDuKien) VALUES ('P
 INSERT INTO ChiTietDeNghi (MaPDN, MaSP, SoLuongYeuCau, GiaNhapDuKien) VALUES ('PDN004', 'SP005', 1, 13990000.00);
 
 INSERT INTO PhieuNhap (MaPN, NgayNhap, MaNCC, MaNV_QuanLy, TrangThai, MaPDN, TongTienThucTe) VALUES ('PN001', CURRENT_TIMESTAMP(), 'NCC002', 'NV003', 'CHO_NHAP_KHO', 'PDN004', 31980000.00);
+INSERT INTO PhieuNhap (MaPN, NgayNhap, MaNCC, MaNV_QuanLy, TrangThai, MaPDN, TongTienThucTe) VALUES ('PN002', CURRENT_TIMESTAMP(), 'NCC001', 'NV003', 'DA_NHAP_KHO', NULL, 86000000.00);
 
 INSERT INTO ChiTietPhieuNhap (MaPN, MaSP, SoIMEI, SoLuongThucNhap, GiaNhapThucTe) VALUES ('PN001', 'SP003', 'PENDING-SP003-1', 1, 17990000.00);
 INSERT INTO ChiTietPhieuNhap (MaPN, MaSP, SoIMEI, SoLuongThucNhap, GiaNhapThucTe) VALUES ('PN001', 'SP005', 'PENDING-SP005-2', 1, 13990000.00);
+INSERT INTO ChiTietPhieuNhap (MaPN, MaSP, SoIMEI, SoLuongThucNhap, GiaNhapThucTe) VALUES ('PN002', 'SP001', 'IMEI-SP001-0001', 1, 21000000.00);
+INSERT INTO ChiTietPhieuNhap (MaPN, MaSP, SoIMEI, SoLuongThucNhap, GiaNhapThucTe) VALUES ('PN002', 'SP001', 'IMEI-SP001-0002', 1, 21000000.00);
+INSERT INTO ChiTietPhieuNhap (MaPN, MaSP, SoIMEI, SoLuongThucNhap, GiaNhapThucTe) VALUES ('PN002', 'SP002', 'IMEI-SP002-0001', 1, 20500000.00);
+INSERT INTO ChiTietPhieuNhap (MaPN, MaSP, SoIMEI, SoLuongThucNhap, GiaNhapThucTe) VALUES ('PN002', 'SP003', 'IMEI-SP003-0001', 1, 17990000.00);
+
+INSERT INTO PhieuBaoHanh (MaPBH, TenKhachHang, SoDienThoai, MaSP, SoSerialImei, NgayMua, HoaDonTheBaoHanh, MoTaLoi, TinhTrangMay, TrangThai, TienDoXuLy, GhiChuNoiBo, NgayTiepNhan, NgayHenTra, NgayCapNhat, MaNV_XuLy) VALUES ('BH001', 'Nguyen Van Nam', '0909009001', 'SP001', 'IMEI-IP15-001', '2025-04-20', 'HD-BH-001', 'May bi treo logo', 'May con nguyen tem, vo khong xay xat', 'DANG_XU_LY', 'TIEP_NHAN', 'Da tiep nhan va kiem tra so serial', CURRENT_TIMESTAMP(), '2026-04-27', CURRENT_TIMESTAMP(), 'NV004');
+
+INSERT INTO PhieuBaoHanh (MaPBH, TenKhachHang, SoDienThoai, MaSP, SoSerialImei, NgayMua, HoaDonTheBaoHanh, MoTaLoi, TinhTrangMay, TrangThai, TienDoXuLy, GhiChuNoiBo, NgayTiepNhan, NgayHenTra, NgayCapNhat, MaNV_XuLy) VALUES ('BH002', 'Tran Thi Hoa', '0911002002', 'SP003', 'IMEI-DL-003', '2022-03-10', 'HD-BH-002', 'Man hinh chay xanh, may khong khoi dong', 'May da qua su dung, co vet moc nhe', 'DA_GUI_DI', 'GUI_DI', 'Da gui sang trung tam bao hanh, can thay man hinh', CURRENT_TIMESTAMP(), '2026-04-24', CURRENT_TIMESTAMP(), 'NV003');

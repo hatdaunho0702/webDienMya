@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+  <head th:replace="~{layout :: head('Chi tiet hoa don')}"></head>
+  <body>
+    <nav th:replace="~{layout :: navbar(${activeMenu})}"></nav>
+
+    <main class="container py-4">
+      <div
+        class="alert alert-success"
+        th:if="${successMessage}"
+        th:text="${successMessage}"
+      ></div>
+      <div
+        class="alert alert-danger"
+        th:if="${errorMessage}"
+        th:text="${errorMessage}"
+      ></div>
+
+      <div
+        class="d-flex justify-content-between align-items-center mb-4 no-print"
+      >
+        <a class="btn btn-outline-secondary" th:href="@{/ban-hang}"
+          >Tao hoa don moi</a
+        >
+        <div class="d-flex gap-2">
+          <form
+            th:if="${hoaDon.trangThai.name() == 'CHO_THANH_TOAN'}"
+            method="post"
+            th:action="@{'/ban-hang/hoa-don/' + ${hoaDon.maHD} + '/xac-nhan-thanh-toan'}"
+          >
+            <button class="btn btn-success" type="submit">
+              Xac nhan thanh toan
+            </button>
+          </form>
+          <button
+            class="btn btn-primary"
+            type="button"
+            onclick="window.print()"
+          >
+            In hoa don
+          </button>
+        </div>
+      </div>
+
+      <div class="surface-card p-4 p-lg-5">
+        <div
+          class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 mb-4"
+        >
+          <div>
+            <p class="text-uppercase text-primary fw-semibold mb-1">
+              Hoa don ban hang
+            </p>
+            <h1 class="display-6 fw-bold mb-0" th:text="${hoaDon.maHD}"></h1>
+          </div>
+          <div>
+            <span
+              class="badge text-bg-success fs-6"
+              th:if="${hoaDon.trangThai.name() == 'DA_THANH_TOAN'}"
+              >DA_THANH_TOAN</span
+            >
+            <span
+              class="badge text-bg-warning fs-6"
+              th:if="${hoaDon.trangThai.name() == 'CHO_THANH_TOAN'}"
+              >CHO_THANH_TOAN</span
+            >
+            <span
+              class="badge text-bg-danger fs-6"
+              th:if="${hoaDon.trangThai.name() == 'DA_HUY'}"
+              >DA_HUY</span
+            >
+          </div>
+        </div>
+
+        <div class="row g-3 mb-4">
+          <div class="col-lg-4">
+            <div class="p-3 border rounded-3 h-100">
+              <div class="fw-semibold mb-2">Khach hang</div>
+              <div th:text="${hoaDon.khachHang.tenKhachHang}"></div>
+              <div
+                class="text-muted"
+                th:text="${hoaDon.khachHang.soDienThoai}"
+              ></div>
+            </div>
+          </div>
+          <div class="col-lg-4">
+            <div class="p-3 border rounded-3 h-100">
+              <div class="fw-semibold mb-2">Nhan vien</div>
+              <div th:text="${hoaDon.nhanVien.hoTen}"></div>
+              <div class="text-muted" th:text="${hoaDon.nhanVien.chucVu}"></div>
+            </div>
+          </div>
+          <div class="col-lg-4">
+            <div class="p-3 border rounded-3 h-100">
+              <div class="fw-semibold mb-2">Thoi gian</div>
+              <div>
+                Lap:
+                <span
+                  th:text="${#temporals.format(hoaDon.ngayLap, 'dd/MM/yyyy HH:mm')}"
+                ></span>
+              </div>
+              <div>
+                Thanh toan:
+                <span
+                  th:text="${hoaDon.ngayThanhToan != null ? #temporals.format(hoaDon.ngayThanhToan, 'dd/MM/yyyy HH:mm') : '-'}"
+                ></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="table-responsive mb-4">
+          <table class="table align-middle">
+            <thead class="table-dark">
+              <tr>
+                <th>San pham</th>
+                <th>IMEI</th>
+                <th>Don gia</th>
+                <th>So luong</th>
+                <th>Thanh tien</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="line : ${hoaDon.chiTietHoaDons}">
+                <td
+                  th:text="${line.sanPham.tenSP + ' (' + line.sanPham.maSP + ')'}"
+                ></td>
+                <td>
+                  <span
+                    class="badge text-bg-secondary"
+                    th:text="${line.id.soIMEI}"
+                  ></span>
+                </td>
+                <td
+                  th:text="${#numbers.formatDecimal(line.donGia, 0, 'COMMA', 0, 'POINT')} + ' VND'"
+                ></td>
+                <td th:text="${line.soLuong}"></td>
+                <td
+                  class="fw-semibold"
+                  th:text="${#numbers.formatDecimal(line.thanhTien, 0, 'COMMA', 0, 'POINT')} + ' VND'"
+                ></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="d-flex justify-content-end">
+          <div
+            class="p-3 border rounded-3 bg-light d-flex gap-3 align-items-center"
+          >
+            <span class="fw-semibold">Tong tien:</span>
+            <span
+              class="fs-4 fw-bold text-primary"
+              th:text="${#numbers.formatDecimal(hoaDon.tongTien, 0, 'COMMA', 0, 'POINT')} + ' VND'"
+            ></span>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <style>
+      @media print {
+        .no-print,
+        nav {
+          display: none !important;
+        }
+
+        body {
+          background: #fff;
+        }
+      }
+    </style>
+  </body>
+</html>
