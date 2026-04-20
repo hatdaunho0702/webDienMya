@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+  <head th:replace="~{layout :: head('Danh sach phieu de nghi')}"></head>
+  <body>
+    <nav th:replace="~{layout :: navbar(${activeMenu})}"></nav>
+
+    <main class="container py-4">
+      <div
+        class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4"
+      >
+        <div>
+          <p class="text-uppercase text-primary fw-semibold mb-1">
+            Nghiep vu phe duyet
+          </p>
+          <h1 class="display-6 fw-bold mb-0">Danh sach phieu de nghi</h1>
+        </div>
+        <a class="btn btn-primary btn-lg" th:href="@{/phieu-de-nghi/new}"
+          >Tao phieu de nghi</a
+        >
+      </div>
+
+      <div
+        class="alert alert-success"
+        th:if="${successMessage}"
+        th:text="${successMessage}"
+      ></div>
+
+      <div class="surface-card">
+        <div class="table-responsive">
+          <table class="table table-hover mb-0 align-middle">
+            <thead class="table-dark">
+              <tr>
+                <th>Ma PDN</th>
+                <th>Ngay lap</th>
+                <th>Nhan vien kho</th>
+                <th>Chi tiet</th>
+                <th>Tong tien du kien</th>
+                <th>Trang thai</th>
+                <th>Xu ly</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="phieu : ${phieuDeNghiList}">
+                <td class="fw-semibold" th:text="${phieu.maPDN}"></td>
+                <td
+                  th:text="${#temporals.format(phieu.ngayLap, 'dd/MM/yyyy HH:mm')}"
+                ></td>
+                <td
+                  th:text="${phieu.nhanVienKho != null ? phieu.nhanVienKho.hoTen : '-'}"
+                ></td>
+                <td>
+                  <ul
+                    class="list-unstyled small mb-0"
+                    th:if="${!#lists.isEmpty(phieu.chiTietDeNghis)}"
+                  >
+                    <li th:each="chiTiet : ${phieu.chiTietDeNghis}">
+                      <span th:text="${chiTiet.sanPham.tenSP}"></span>
+                      <span
+                        class="text-muted"
+                        th:text="' x ' + ${chiTiet.soLuongYeuCau} + ' | ' + ${#numbers.formatDecimal(chiTiet.giaNhapDuKien, 0, 'COMMA', 0, 'POINT')} + ' VND'"
+                      ></span>
+                    </li>
+                  </ul>
+                </td>
+                <td
+                  class="fw-semibold text-primary"
+                  th:text="${#numbers.formatDecimal(phieu.tongTienDuKien, 0, 'COMMA', 0, 'POINT')} + ' VND'"
+                ></td>
+                <td>
+                  <span
+                    class="badge text-bg-warning"
+                    th:if="${phieu.trangThai.name() == 'CHO_DUYET'}"
+                    >CHO_DUYET</span
+                  >
+                  <span
+                    class="badge text-bg-success"
+                    th:if="${phieu.trangThai.name() == 'DA_DUYET'}"
+                    >DA_DUYET</span
+                  >
+                  <span
+                    class="badge text-bg-danger"
+                    th:if="${phieu.trangThai.name() == 'TU_CHOI'}"
+                    >TU_CHOI</span
+                  >
+                </td>
+                <td>
+                  <div
+                    class="d-flex gap-2"
+                    th:if="${phieu.trangThai.name() == 'CHO_DUYET'}"
+                  >
+                    <form
+                      th:action="@{'/phieu-de-nghi/' + ${phieu.maPDN} + '/tu-choi'}"
+                      method="post"
+                    >
+                      <button
+                        type="submit"
+                        class="btn btn-sm btn-outline-danger"
+                      >
+                        Tu choi
+                      </button>
+                    </form>
+                    <form
+                      th:action="@{'/phieu-de-nghi/' + ${phieu.maPDN} + '/duyet'}"
+                      method="post"
+                    >
+                      <button type="submit" class="btn btn-sm btn-success">
+                        Duyet & Tao phieu nhap
+                      </button>
+                    </form>
+                  </div>
+                  <span
+                    class="text-muted"
+                    th:if="${phieu.trangThai.name() != 'CHO_DUYET'}"
+                    >-</span
+                  >
+                </td>
+              </tr>
+              <tr th:if="${#lists.isEmpty(phieuDeNghiList)}">
+                <td colspan="7" class="text-center text-muted py-4">
+                  Chua co phieu de nghi nao
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </body>
+</html>

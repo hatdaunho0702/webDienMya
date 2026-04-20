@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+  <head th:replace="~{layout :: head(${formTitle})}"></head>
+  <body>
+    <nav th:replace="~{layout :: navbar(${activeMenu})}"></nav>
+
+    <main class="container py-4">
+      <div class="row justify-content-center">
+        <div class="col-xl-11">
+          <div class="surface-card p-4 p-lg-5">
+            <div
+              class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4"
+            >
+              <div>
+                <p class="text-uppercase text-primary fw-semibold mb-1">
+                  Nghiep vu kho
+                </p>
+                <h1 class="h3 fw-bold mb-0" th:text="${formTitle}"></h1>
+                <p
+                  class="text-muted mb-0"
+                  th:if="${phieuDeNghi != null}"
+                  th:text="'Tu phieu de nghi: ' + ${phieuDeNghi.maPDN}"
+                ></p>
+              </div>
+              <a class="btn btn-outline-secondary" th:href="@{/phieu-de-nghi}"
+                >Quay lai phieu de nghi</a
+              >
+            </div>
+
+            <form
+              th:action="${formAction}"
+              th:object="${phieuNhapForm}"
+              method="post"
+            >
+              <input type="hidden" th:field="*{maPDN}" />
+
+              <div class="row g-3 mb-4">
+                <div class="col-lg-4">
+                  <label class="form-label fw-semibold">Ma phieu nhap</label>
+                  <input
+                    type="text"
+                    class="form-control"
+                    th:field="*{maPN}"
+                    readonly
+                  />
+                </div>
+                <div class="col-lg-4">
+                  <label class="form-label fw-semibold">Nha cung cap</label>
+                  <select class="form-select" th:field="*{maNCC}">
+                    <option value="">-- Chon nha cung cap --</option>
+                    <option
+                      th:each="nhaCungCap : ${nhaCungCapList}"
+                      th:value="${nhaCungCap.maNCC}"
+                      th:text="${nhaCungCap.tenNCC}"
+                    ></option>
+                  </select>
+                  <div
+                    class="text-danger small mt-1"
+                    th:if="${#fields.hasErrors('maNCC')}"
+                    th:errors="*{maNCC}"
+                  ></div>
+                </div>
+                <div class="col-lg-4">
+                  <label class="form-label fw-semibold">Quan ly duyet</label>
+                  <select class="form-select" th:field="*{maNVQuanLy}">
+                    <option value="">-- Chon quan ly --</option>
+                    <option
+                      th:each="nhanVien : ${nhanVienList}"
+                      th:value="${nhanVien.maNV}"
+                      th:text="${nhanVien.hoTen} + ' - ' + ${nhanVien.chucVu}"
+                    ></option>
+                  </select>
+                  <div
+                    class="text-danger small mt-1"
+                    th:if="${#fields.hasErrors('maNVQuanLy')}"
+                    th:errors="*{maNVQuanLy}"
+                  ></div>
+                </div>
+              </div>
+
+              <div class="mb-3">
+                <h2 class="h5 mb-1">Chi tiet phieu nhap</h2>
+                <p class="text-muted mb-0">
+                  Du lieu duoc dien san tu phieu de nghi, ban co the dieu chinh
+                  so luong va gia thuc te.
+                </p>
+              </div>
+
+              <div class="table-responsive mb-3">
+                <table class="table align-middle">
+                  <thead class="table-dark">
+                    <tr>
+                      <th>San pham</th>
+                      <th>So luong thuc nhap</th>
+                      <th>Gia nhap thuc te</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr th:each="detail, stat : *{chiTietPhieuNhaps}">
+                      <td>
+                        <input
+                          type="hidden"
+                          th:field="*{chiTietPhieuNhaps[__${stat.index}__].maSP}"
+                        />
+                        <span th:text="${detail.maSP}"></span>
+                      </td>
+                      <td>
+                        <input
+                          type="number"
+                          min="1"
+                          class="form-control quantity-input"
+                          th:field="*{chiTietPhieuNhaps[__${stat.index}__].soLuongThucNhap}"
+                        />
+                      </td>
+                      <td>
+                        <input
+                          type="number"
+                          min="0"
+                          step="0.01"
+                          class="form-control price-input"
+                          th:field="*{chiTietPhieuNhaps[__${stat.index}__].giaNhapThucTe}"
+                        />
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="row justify-content-end mb-4">
+                <div class="col-lg-4">
+                  <div
+                    class="p-3 border rounded-3 bg-light d-flex justify-content-between align-items-center"
+                  >
+                    <span class="fw-semibold">Tong tien thuc te</span>
+                    <span class="fs-5 fw-bold text-primary" id="tongTienPreview"
+                      >0 VND</span
+                    >
+                  </div>
+                </div>
+              </div>
+
+              <div class="d-flex justify-content-end gap-2">
+                <a class="btn btn-outline-secondary" th:href="@{/phieu-de-nghi}"
+                  >Huy</a
+                >
+                <button type="submit" class="btn btn-primary">
+                  Luu phieu nhap
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <script>
+      const tongTienPreview = document.getElementById("tongTienPreview");
+
+      function recalculateTotal() {
+        let total = 0;
+        document.querySelectorAll("tbody tr").forEach((row) => {
+          const quantity = Number(
+            row.querySelector(".quantity-input")?.value || 0,
+          );
+          const price = Number(row.querySelector(".price-input")?.value || 0);
+          total += quantity * price;
+        });
+        tongTienPreview.textContent =
+          new Intl.NumberFormat("vi-VN").format(total) + " VND";
+      }
+
+      document
+        .querySelectorAll(".quantity-input, .price-input")
+        .forEach((el) => {
+          el.addEventListener("input", recalculateTotal);
+        });
+      recalculateTotal();
+    </script>
+  </body>
+</html>

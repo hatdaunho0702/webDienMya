@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+  <head th:replace="~{layout :: head('Danh sach phieu nhap')}"></head>
+  <body>
+    <nav th:replace="~{layout :: navbar(${activeMenu})}"></nav>
+
+    <main class="container py-4">
+      <div
+        class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4"
+      >
+        <div>
+          <p class="text-uppercase text-primary fw-semibold mb-1">
+            Nghiep vu nhap kho
+          </p>
+          <h1 class="display-6 fw-bold mb-0">Danh sach phieu nhap</h1>
+        </div>
+        <a class="btn btn-outline-primary btn-lg" th:href="@{/phieu-de-nghi}"
+          >Ve phieu de nghi</a
+        >
+      </div>
+
+      <div
+        class="alert alert-success"
+        th:if="${successMessage}"
+        th:text="${successMessage}"
+      ></div>
+
+      <div class="surface-card">
+        <div class="table-responsive">
+          <table class="table table-hover mb-0 align-middle">
+            <thead class="table-dark">
+              <tr>
+                <th>Ma PN</th>
+                <th>Ngay nhap</th>
+                <th>Ma PDN</th>
+                <th>Nha cung cap</th>
+                <th>Quan ly duyet</th>
+                <th>Tong tien</th>
+                <th>Trang thai</th>
+                <th>Xu ly</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="phieuNhap : ${phieuNhapList}">
+                <td class="fw-semibold" th:text="${phieuNhap.maPN}"></td>
+                <td
+                  th:text="${#temporals.format(phieuNhap.ngayNhap, 'dd/MM/yyyy HH:mm')}"
+                ></td>
+                <td
+                  th:text="${phieuNhap.phieuDeNghiNhap != null ? phieuNhap.phieuDeNghiNhap.maPDN : '-'}"
+                ></td>
+                <td
+                  th:text="${phieuNhap.nhaCungCap != null ? phieuNhap.nhaCungCap.tenNCC : '-'}"
+                ></td>
+                <td
+                  th:text="${phieuNhap.nhanVienQuanLy != null ? phieuNhap.nhanVienQuanLy.hoTen : '-'}"
+                ></td>
+                <td
+                  class="fw-semibold text-primary"
+                  th:text="${#numbers.formatDecimal(phieuNhap.tongTienThucTe, 0, 'COMMA', 0, 'POINT')} + ' VND'"
+                ></td>
+                <td>
+                  <span
+                    class="badge text-bg-warning"
+                    th:if="${phieuNhap.trangThai.name() == 'CHO_NHAP_KHO'}"
+                    >CHO_NHAP_KHO</span
+                  >
+                  <span
+                    class="badge text-bg-success"
+                    th:if="${phieuNhap.trangThai.name() == 'DA_NHAP_KHO'}"
+                    >DA_NHAP_KHO</span
+                  >
+                </td>
+                <td>
+                  <a
+                    class="btn btn-sm btn-success"
+                    th:if="${phieuNhap.trangThai.name() == 'CHO_NHAP_KHO'}"
+                    th:href="@{'/phieu-nhap/' + ${phieuNhap.maPN} + '/doi-chieu'}"
+                    >Doi chieu & Nhap kho</a
+                  >
+                  <span
+                    class="text-muted"
+                    th:if="${phieuNhap.trangThai.name() == 'DA_NHAP_KHO'}"
+                    >Da hoan tat</span
+                  >
+                </td>
+              </tr>
+              <tr th:if="${#lists.isEmpty(phieuNhapList)}">
+                <td colspan="8" class="text-center text-muted py-4">
+                  Chua co phieu nhap nao
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+  <head th:replace="~{layout :: head('Danh sach nha cung cap')}"></head>
+  <body>
+    <nav th:replace="~{layout :: navbar(${activeMenu})}"></nav>
+
+    <main class="container py-4">
+      <div class="mb-4">
+        <p class="text-uppercase text-primary fw-semibold mb-1">
+          Danh muc doi tac
+        </p>
+        <h1 class="display-6 fw-bold mb-0">Nha cung cap</h1>
+      </div>
+
+      <div class="surface-card">
+        <div class="table-responsive">
+          <table class="table table-hover mb-0 align-middle">
+            <thead class="table-dark">
+              <tr>
+                <th>Ma NCC</th>
+                <th>Ten NCC</th>
+                <th>Dia chi</th>
+                <th>So dien thoai</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="nhaCungCap : ${nhaCungCapList}">
+                <td th:text="${nhaCungCap.maNCC}"></td>
+                <td class="fw-semibold" th:text="${nhaCungCap.tenNCC}"></td>
+                <td th:text="${nhaCungCap.diaChi}"></td>
+                <td th:text="${nhaCungCap.soDienThoai}"></td>
+              </tr>
+              <tr th:if="${#lists.isEmpty(nhaCungCapList)}">
+                <td colspan="4" class="text-center text-muted py-4">
+                  Chua co nha cung cap nao
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </body>
+</html>
