@@ -70,6 +70,11 @@
                     th:if="${phieuNhap.trangThai.name() == 'DA_NHAP_KHO'}"
                     >DA_NHAP_KHO</span
                   >
+                  <span
+                    class="badge text-bg-danger"
+                    th:if="${phieuNhap.trangThai.name() == 'DA_TU_CHOI'}"
+                    >DA_TU_CHOI</span
+                  >
                 </td>
                 <td>
                   <a
@@ -82,6 +87,11 @@
                     class="text-muted"
                     th:if="${phieuNhap.trangThai.name() == 'DA_NHAP_KHO'}"
                     >Da hoan tat</span
+                  >
+                  <span
+                    class="text-muted"
+                    th:if="${phieuNhap.trangThai.name() == 'DA_TU_CHOI'}"
+                    >Da tu choi</span
                   >
                 </td>
               </tr>

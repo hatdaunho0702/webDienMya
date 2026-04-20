@@ -12,6 +12,7 @@ import com.example.NhapHang.service.PhieuDeNghiNhapService;
 import com.example.NhapHang.service.PhieuNhapService;
 import jakarta.validation.Valid;
 import java.util.ArrayList;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -94,7 +95,7 @@ public class PhieuNhapController {
 
     @GetMapping("/phieu-nhap/{maPN}/doi-chieu")
     public String showDoiChieuForm(@PathVariable String maPN, Model model) {
-        PhieuNhap phieuNhap = phieuNhapService.getById(maPN);
+        PhieuNhap phieuNhap = phieuNhapService.getOrCreateChoNhapKho(maPN);
 
         XacNhanNhapKhoForm form = new XacNhanNhapKhoForm();
         var details = new ArrayList<com.example.NhapHang.dto.ChiTietPhieuNhapForm>();
@@ -123,14 +124,40 @@ public class PhieuNhapController {
         RedirectAttributes redirectAttributes
     ) {
         if (bindingResult.hasErrors()) {
-            model.addAttribute("phieuNhap", phieuNhapService.getById(maPN));
+            model.addAttribute("phieuNhap", phieuNhapService.getOrCreateChoNhapKho(maPN));
             model.addAttribute("activeMenu", "phieu-nhap");
             return "phieu-nhap-doi-chieu";
         }
 
-        phieuNhapService.xacNhanNhapKho(maPN, form);
-        redirectAttributes.addFlashAttribute("successMessage", "Da doi chieu va xac nhan nhap kho thanh cong");
+        try {
+            phieuNhapService.xacNhanNhapKho(maPN, form);
+            redirectAttributes.addFlashAttribute("successMessage", "Da doi chieu va xac nhan nhap kho thanh cong");
+            return "redirect:/phieu-nhap";
+        } catch (IllegalArgumentException | IllegalStateException | DataIntegrityViolationException ex) {
+            PhieuNhap phieuNhap = phieuNhapService.findByIdOrNull(maPN);
+            if (phieuNhap == null) {
+                phieuNhap = phieuNhapService.getOrCreateChoNhapKho(maPN);
+            }
+            model.addAttribute("phieuNhap", phieuNhap);
+            model.addAttribute("errorMessage", ex.getMessage());
+            model.addAttribute("activeMenu", "phieu-nhap");
+            return "phieu-nhap-doi-chieu";
+        }
+    }
+
+    @PostMapping("/phieu-nhap/{maPN}/tu-choi-nhap-kho")
+    public String tuChoiNhapKho(
+        @PathVariable String maPN,
+        RedirectAttributes redirectAttributes
+    ) {
+        phieuNhapService.tuChoiNhapKho(maPN);
+        redirectAttributes.addFlashAttribute("successMessage", "Da tu choi phieu nhap vi hang khong khop");
         return "redirect:/phieu-nhap";
+    }
+
+    @GetMapping("/phieu-nhap/{maPN}/xac-nhan-nhap-kho")
+    public String xacNhanNhapKhoByGet(@PathVariable String maPN) {
+        return "redirect:/phieu-nhap/" + maPN + "/doi-chieu";
     }
 
     private void populateFormModel(Model model, PhieuNhapForm form) {

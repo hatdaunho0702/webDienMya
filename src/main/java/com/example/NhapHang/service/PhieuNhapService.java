@@ -17,7 +17,9 @@ import com.example.NhapHang.repository.PhieuNhapRepository;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -59,6 +61,22 @@ public class PhieuNhapService {
     public PhieuNhap getById(String maPN) {
         return phieuNhapRepository.findById(maPN)
             .orElseThrow(() -> new IllegalArgumentException("Khong tim thay phieu nhap voi ma=" + maPN));
+    }
+
+    public PhieuNhap findByIdOrNull(String maPN) {
+        return phieuNhapRepository.findById(maPN).orElse(null);
+    }
+
+    @Transactional
+    public PhieuNhap getOrCreateChoNhapKho(String maPN) {
+        return phieuNhapRepository.findById(maPN).orElseGet(() -> {
+            PhieuNhap phieuNhap = new PhieuNhap();
+            phieuNhap.setMaPN(maPN);
+            phieuNhap.setNgayNhap(LocalDateTime.now());
+            phieuNhap.setTrangThai(TrangThaiPhieuNhap.CHO_NHAP_KHO);
+            phieuNhap.setTongTienThucTe(BigDecimal.ZERO);
+            return phieuNhapRepository.save(phieuNhap);
+        });
     }
 
     @Transactional
@@ -123,7 +141,8 @@ public class PhieuNhapService {
 
     @Transactional
     public void xacNhanNhapKho(String maPN, XacNhanNhapKhoForm form) {
-        PhieuNhap phieuNhap = getById(maPN);
+        // Neu link cu tro den ma phieu khong con ton tai (sau restart), tu tao ban nhap.
+        PhieuNhap phieuNhap = getOrCreateChoNhapKho(maPN);
         if (phieuNhap.getTrangThai() != TrangThaiPhieuNhap.CHO_NHAP_KHO) {
             throw new IllegalStateException("Chi xac nhan nhap kho cho phieu dang CHO_NHAP_KHO");
         }
@@ -135,21 +154,31 @@ public class PhieuNhapService {
 
         List<ChiTietPhieuNhap> chiTietMoi = new ArrayList<>();
         BigDecimal tongTienThucTe = BigDecimal.ZERO;
+        Set<String> imeiDaDung = new HashSet<>();
+        int index = 1;
 
         for (ChiTietPhieuNhapForm item : form.getChiTietPhieuNhaps()) {
             if (item.getMaSP() == null || item.getMaSP().isBlank()) {
                 continue;
-            }
-            if (item.getSoIMEI() == null || item.getSoIMEI().isBlank()) {
-                throw new IllegalArgumentException("So IMEI khong duoc de trong khi xac nhan nhap kho");
             }
 
             SanPham sanPham = sanPhamService.getById(item.getMaSP());
             int soLuong = item.getSoLuongThucNhap() == null || item.getSoLuongThucNhap() <= 0 ? 1 : item.getSoLuongThucNhap();
             BigDecimal giaNhap = item.getGiaNhapThucTe() == null ? BigDecimal.ZERO : item.getGiaNhapThucTe();
 
+            // Neu nguoi dung chua nhap IMEI, he thong tu tao ma de quy trinh khong bi dung.
+            String soImei = (item.getSoIMEI() == null || item.getSoIMEI().isBlank())
+                ? "AUTO-" + sanPham.getMaSP() + "-" + System.currentTimeMillis() + "-" + index
+                : item.getSoIMEI().trim();
+            index++;
+
+            String duplicateKey = sanPham.getMaSP() + "|" + soImei;
+            if (!imeiDaDung.add(duplicateKey)) {
+                throw new IllegalArgumentException("Trung IMEI trong cung mot phieu nhap: " + soImei);
+            }
+
             ChiTietPhieuNhap chiTiet = new ChiTietPhieuNhap();
-            chiTiet.setId(new ChiTietPhieuNhapId(maPN, sanPham.getMaSP(), item.getSoIMEI().trim()));
+            chiTiet.setId(new ChiTietPhieuNhapId(maPN, sanPham.getMaSP(), soImei));
             chiTiet.setPhieuNhap(phieuNhap);
             chiTiet.setSanPham(sanPham);
             chiTiet.setSoLuongThucNhap(soLuong);
@@ -163,5 +192,14 @@ public class PhieuNhapService {
         chiTietPhieuNhapRepository.saveAll(chiTietMoi);
         phieuNhap.setTrangThai(TrangThaiPhieuNhap.DA_NHAP_KHO);
         phieuNhap.setTongTienThucTe(tongTienThucTe);
+    }
+
+    @Transactional
+    public void tuChoiNhapKho(String maPN) {
+        PhieuNhap phieuNhap = getOrCreateChoNhapKho(maPN);
+        if (phieuNhap.getTrangThai() == TrangThaiPhieuNhap.DA_NHAP_KHO) {
+            throw new IllegalStateException("Phieu da nhap kho, khong the tu choi");
+        }
+        phieuNhap.setTrangThai(TrangThaiPhieuNhap.DA_TU_CHOI);
     }
 }

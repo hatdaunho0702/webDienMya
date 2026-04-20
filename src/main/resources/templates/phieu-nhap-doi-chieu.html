@@ -18,6 +18,11 @@
               class="text-muted mb-0"
               th:text="'Phieu nhap: ' + ${phieuNhap.maPN}"
             ></p>
+            <span
+              class="badge mt-2"
+              th:classappend="${phieuNhap.trangThai.name() == 'CHO_NHAP_KHO'} ? ' text-bg-warning' : (${phieuNhap.trangThai.name() == 'DA_NHAP_KHO'} ? ' text-bg-success' : ' text-bg-danger')"
+              th:text="${phieuNhap.trangThai.name()}"
+            ></span>
           </div>
           <a class="btn btn-outline-secondary" th:href="@{/phieu-nhap}"
             >Quay lai danh sach</a
@@ -29,6 +34,12 @@
           th:object="${xacNhanForm}"
           method="post"
         >
+          <div
+            class="alert alert-danger"
+            th:if="${errorMessage}"
+            th:text="${errorMessage}"
+          ></div>
+
           <div class="table-responsive mb-3">
             <table class="table align-middle">
               <thead class="table-dark">
@@ -97,10 +108,27 @@
             ></div>
           </div>
 
-          <div class="d-flex justify-content-end">
+          <div
+            class="d-flex justify-content-end gap-2 flex-wrap"
+            th:if="${phieuNhap.trangThai.name() == 'CHO_NHAP_KHO'}"
+          >
+            <button
+              type="submit"
+              class="btn btn-danger"
+              th:formaction="@{'/phieu-nhap/' + ${phieuNhap.maPN} + '/tu-choi-nhap-kho'}"
+            >
+              Tu choi
+            </button>
             <button type="submit" class="btn btn-success">
               Xac nhan nhap kho
             </button>
+          </div>
+
+          <div
+            class="alert alert-info mt-3 mb-0"
+            th:if="${phieuNhap.trangThai.name() == 'DA_TU_CHOI'}"
+          >
+            Phieu nay da bi tu choi vi hang khong khop.
           </div>
         </form>
       </div>
